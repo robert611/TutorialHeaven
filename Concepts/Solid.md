@@ -95,3 +95,25 @@ public function createTestDatabase(DatabaseConnectorInterface $connector)
 Nie znaczy to jednak, że istniejącego kodu nigdy nie wolno modyfikować. Celem tej zasady nie jest całkowite wyeliminowanie zmian, lecz ograniczenie konieczności modyfikowania stabilnego kodu za każdym razem, gdy chcemy rozszerzyć jego funkcjonalność. Jeżeli zmieniają się wymagania biznesowe albo dotychczasowa implementacja zawiera błędy, modyfikacja kodu może być jak najbardziej uzasadniona.
 
 Open/Closed Principle nie oznacza, że do każdej klasy należy od razu dodawać interfejsy i osobne implementacje. Warto je stosować tam, gdzie istnieje realna potrzeba rozszerzania funkcjonalności. W przeciwnym razie można niepotrzebnie skomplikować prosty kod.
+
+## 3. Liskov substitution principle (Metoda podstawienia Liskov)
+
+Załóżmy, że mamy w projekcie trzy klasy, klasę bazową o nazwie `Auto` oraz dwie klasy pochodne `Audi` i `Mercedes`, które dziedziczą po klasie `Auto`.
+
+Zgodnie z `Liskov substitution principle` każda z tych klas musi być zamienna w kodzie klienckim. Następująca funkcja powinna zadziałać tak samo, niezależnie, którą z klas przekażemy jej jako argument:
+
+```php
+function presentAuto(Auto $auto): void
+{
+    echo $auto->getName();
+    echo $auto->getColor();
+    echo $auto->getProductionYear();
+    echo $auto->getCargoBed();
+}
+```
+
+Złamalibyśmy tę zasadę, gdyby klasa `Mercedes` nie implementowała jednej z metod analogicznie do swoich odpowiedników, przykładowo metoda `getCargoBed` rzucałaby wyjątek, ponieważ samochody marki Mercedes nie mają otwartego bagażnika, tak jak w samochodach Pick-up. To sprawia, że zachowanie różnych klas o tym samym typie `Auto` się różni i nie jest zamienne.
+
+Można też powiedzieć, że klasa pochodna dziedzicząca typ klasy bazowej, powinna również dziedziczyć jej zachowanie.
+
+Żeby dalej zapewniać zgodność zachowania pomiędzy klasami tego samego typu, ich korespondencyjne metody powinny zwracać odpowiedzi w tym samym formacie.
