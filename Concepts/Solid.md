@@ -7,17 +7,17 @@ która będzie zajmowała się tworzeniem zasobu produktu, powiązanych zasobów
 zawierać pomocnicze funkcje do budowy widoków związanych z zarządzaniem produktów oraz każdej wyobrażalnej metody 
 jakkolwiek powiązanej z zarządzaniem produktami.
 
-Poprawną implementacją jest precyzyjnie nazwana klasa o jasno zakreślonych granicach tego czym się zajmuje. Np.:
+Poprawną implementacją jest precyzyjnie nazwana klasa o jasno zakreślonych granicach tego, czym się zajmuje. Np.:
 1. `ValidateProductDataService.php`
 2. `ValidateProductCategoryDataService.php`
 3. `ValidateProductParameterDataService.php`
 
-Każda z wyżej wymienionych klas mogłaby przyjmować dane na podstawie których chcemy utworzyć jeden z zasobów, następnie
+Każda z wyżej wymienionych klas mogłaby przyjmować dane, na podstawie których chcemy utworzyć jeden z zasobów, następnie
 zwracać listę potencjalnych naruszeń poprawności danych i na tym kończy się odpowiedzialność tych klas. Logika odpowiedzialna
 za utworzenie zasobu w bazie danych, wysłaniu powiadomień mailowych, propagacji wydarzeń w systemie bądź przygotowaniu
 komunikatów błędów będzie znajdować się w osobnych klasach.
 
-Nie znaczy to jednak, że klasa musi składać się z tylko jednej metody i zadania, mogą znajdować się w niej powiązane funkcjonalności
+Nie znaczy to jednak, że klasa musi składać się z tylko jednej metody i zadania, mogą znajdować się w niej powiązane funkcjonalności,
 jeśli są skupione w okół jednego aktora (zasobu, wydarzenia). Np.: w porządku będzie umieścić wszystkie operacje crud
 dla danej encji w tej samej klasie, jeśli logika nie jest na tyle zawiła, że wymaga klas pomocniczych.
 
@@ -117,3 +117,28 @@ Złamalibyśmy tę zasadę, gdyby klasa `Mercedes` nie implementowała jednej z 
 Można też powiedzieć, że klasa pochodna dziedzicząca typ klasy bazowej, powinna również dziedziczyć jej zachowanie.
 
 Żeby dalej zapewniać zgodność zachowania pomiędzy klasami tego samego typu, ich korespondencyjne metody powinny zwracać odpowiedzi w tym samym formacie.
+
+## 4. Interface Segregation Principle (Zasada segregacji interfejsów)
+
+Klasy implementujące interfejsy nie powinny być zmuszane do implementowania metod, których nie używają.
+
+Jest to prawdopodobnie najprostsza zasada SOLID, ujmując to inaczej, chodzi w niej o to, żeby nie implementować 
+interfejsu, jeśli klasa go implementująca, nie będzie używać wszystkich jego metod.
+
+Z akapitu powyżej możemy wyciągnąć, że interfejsy nie powinny być przeładowane wieloma metodami, które nie są ze sobą 
+blisko powiązane, jeśli tak by było, mało która klasa implementująca interfejs będzie rzeczywiście potrzebować 
+wszystkich tych metod.
+
+Dobry interfejs powinien zawierać powiązane ze sobą metody, tak, żeby klasa go implementująca ich wszystkich używała.
+
+Naruszając tę zasadę, automatycznie naruszamy też `Liskov substituion principle`, ponieważ oznaczałoby to, 
+że nie wszystkie pochodne interfejsu implementujące wszystkie jego metody są ze sobą zamienne.
+
+Wykluczając bardziej zawiły kod, to właśnie złamanie `Liskov substitution principle` jest tutaj największym zagrożeniem,
+brak implementacji wszystkich metod interfejsu może skończyć się niewłaściwym użyciem jego pochodnej klasy. Gdzie ufając
+kontraktowi, nieświadomie podsuniemy klasę niespełniającą jego wymagań.
+
+Wiele dedykowanych interfejsów jest lepsze niż jeden ogólny.
+
+Gdy interfejsy są mniej ogóle, a bardziej dedykowane konkretnemu zagadnieniu, łatwiej jest je dokładnie nazwać,
+czyni to kod czytelniejszym.
