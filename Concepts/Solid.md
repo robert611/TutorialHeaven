@@ -142,3 +142,55 @@ Wiele dedykowanych interfejsów jest lepsze niż jeden ogólny.
 
 Gdy interfejsy są mniej ogóle, a bardziej dedykowane konkretnemu zagadnieniu, łatwiej jest je dokładnie nazwać,
 czyni to kod czytelniejszym.
+
+## 5. Dependency Inversion Principle (Zasada odwrócenia zależności)
+
+Definicja tej zasady:
+
+High-level modules should not depend on low-level modules. Both should depend on abstractions.
+Abstractions should not depend on details. Details should depend on abstractions.
+
+Jest to chyba najtrudniejsza z zasad SOLID. Jednak wczytując się w definicje poprzednich zasad oraz uwzględniając nacisk
+na używanie interfejsów, klas ogólnych, po których klasy bardziej szczegółowe dziedziczą, rysuje się dość jasny obraz
+tego, o co tu chodzi.
+
+Fundamentalne jest zastosowanie interfejsu jako bariery pomiędzy nisko poziomowymi oraz wysoko poziomowymi klasami.
+- Nisko poziomowe klasy to implementacje interfejsu. Np.: klasa `RenaultMegane` jest nisko poziomową klasę 
+implementujące interfejs `RenaultModel`.
+- Wysoko poziomowe klasy to te, które używają interfejsu a przez to jego implementacji do wykonania jakiegoś działania.
+Np.: metoda `suggestRenaultCarModelToUser(RenaultModel $car)`.
+
+Gdyby pomiędzy klasą nisko i wysoko poziomową nie było interfejsu, klasy wysokopoziomowe musiałyby korzystać
+bezpośrednio z za-hard-kodowanych klas nisko poziomowych. Czyli zamiast interfejsu `Auto`, 
+używałyby od razu jego implementacji `Mercedes` lub `Ford`.
+
+```php
+function presentCar(Auto $car)
+{
+    echo $car->describeEngine();
+    echo $car->describeSeats();
+}
+
+function presentCar(Ford $ford)
+{
+    echo $ford->describeEngine();
+    echo $ford->describeSeats();
+}
+
+function presentCar(Mercedes $mercedes)
+{
+    echo $mercedes->describeEngine();
+    echo $mercedes->describeSeats();
+}
+
+```
+
+Bez interfejsu oddzielającego klasy nisko i wysoko poziomowe nie stosujemy zasady `Liskov Substitution Principle`. Ponieważ nie mamy kontraktu, który zadbałby o jednakowe działanie klas reprezentujących różne samochody.
+Dodatkowo naruszamy zasadę `Open/Closed Principle`, ponieważ skoro wysoko poziomowa funkcja używa konkretnej
+implementacji samochodu, podczas dodania nowej implementacji, musimy jakoś tę metodę edytować, żeby dostosować ją do 
+nowego typu samochodu.
+
+Z kolei staranna implementacja zasad `Liskov Substitution Principle` oraz `Open/Closed Principle` automatycznie sprawia,
+że stosujemy się także do zasady `Dependency Inversion Principle`.
+
+https://stackify.com/dependency-inversion-principle/
