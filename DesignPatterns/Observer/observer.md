@@ -84,7 +84,7 @@ interface Observer
 ```
 
 ```php
-class LoginAnalitycs implements Observer
+class LoginAnalytics implements Observer
 {
     public function update(Observable $observable)
     {
@@ -245,7 +245,7 @@ EventSubscriber otrzyma tag "kernel.event_subscriber" jeśli implementuje interf
 Te tagi to metadane, które zostaną odczytane przez specjalną klasę 
 "Symfony\Component\EventDispatcher\DependencyInjection\RegisterListenersPass".
 
-Aplikacja symfony, gdy się uruchamia buduje kontener DependencyInjection, podczas jego kompilowania klasa RegisterListenersPass
+Aplikacja Symfony, gdy się uruchamia buduje kontener DependencyInjection, podczas jego kompilowania klasa RegisterListenersPass
 wyszukuje wszystkie serwisy z tagami i wykonuje następujący kod:
 
 ```php
