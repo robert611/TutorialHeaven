@@ -39,8 +39,8 @@ dysk twardy, żeby można było je odzyskać w wypadku awari systemu.
 Warto zaznaczyć, że nie tylko my programiści możemy używać transakcji w miarę potrzeby, systemy bazodanowe wewnętrznie
 również ich używają i to powszechnie. Na przykład MYSQL posiada ustawienie "autocommit", które ma domyślnie wartość "1".
 Co oznacza, że MYSQL automatycznie wykonuje trwale wszystkie zapytania, które najpierw zostaną opakowane w transakcje
-przez system bazodanowy. Dlatego, gdy sami deklarujemy transakcję, trzeba na ten czas ustawić "SET autocommit = 0", żeby
-zyskać kontrolę nad potwierdzaniem zmian. 
+przez system bazodanowy. Gdy sami rozpoczynamy transakcję poleceniem `START TRANSACTION`, MYSQL na czas jej trwania sam
+wyłącza "autocommit", więc to my decydujemy o potwierdzeniu zmian. Po `COMMIT` lub `ROLLBACK` wraca on do poprzedniego stanu.
 
 Więc tak proste zapytanie:
 
@@ -177,7 +177,7 @@ public function updateEpisode(EntityManagerInterface $entityManager): void
 #### W Symfony (2 sposób)
 
 ```php
-$entityManager->transactional(function (EntityManagerInterface $entityManager) {
+$entityManager->wrapInTransaction(function (EntityManagerInterface $entityManager) {
     $episode = $entityManager->find(Episode::class, 2293);
     $episode->setTitle('Dom z Nadprzestrzeni (test)');
 
@@ -196,7 +196,7 @@ Dodatkowo możliwe jest zapisywanie bezpiecznego stanu w trakcie transakcji, do 
 dzielenie transakcji na pomniejsze części.
 
 ```sql
-BEGIN TRANSACTION;
+START TRANSACTION;
 -- Step 1: Create a savepoint
 SAVEPOINT step1;
 -- Step 2: Execute an operation
@@ -219,15 +219,19 @@ zakończy się niepowodzeniem. Tutaj są dwa praktyczne przykłady.
 Przykład 1, przenoszenie salda pomiędzy dwoma kontami w banku.
 
 ```sql
-BEGIN TRANSACTION;
+START TRANSACTION;
 -- Deduct $500 from account A
 UPDATE accounts SET balance = balance - 500 WHERE account_id = 1;
 -- Add $500 to account B
 UPDATE accounts SET balance = balance + 500 WHERE account_id = 2;
 -- Commit the transaction
 COMMIT;
-If an error occurs, such as insufficient funds, the transaction can be rolled back:
-BEGIN TRANSACTION;
+```
+
+Jeśli wystąpi błąd, na przykład na koncie zabraknie środków, transakcję można wycofać:
+
+```sql
+START TRANSACTION;
 UPDATE accounts SET balance = balance - 500 WHERE account_id = 1;
 -- Check for errors (pseudocode for demonstration)
 -- IF insufficient_balance THEN
@@ -239,17 +243,20 @@ COMMIT;
 Przykład 2, zarządzanie inwentarzem w sklepie.
 
 ```sql
-BEGIN TRANSACTION;
+START TRANSACTION;
 -- Reduce inventory for the purchased product
 UPDATE inventory SET stock = stock - 1 WHERE product_id = 101;
 -- Record the sale in the orders table
 INSERT INTO orders (order_id, product_id, quantity) VALUES (12345, 101, 1);
 -- Commit the transaction
 COMMIT;
-```SQL
-If an error occurs, such as trying to sell an out-of-stock product, the transaction can be rolled back to ensure consistency.
-```SQL
-BEGIN TRANSACTION;
+```
+
+Jeśli wystąpi błąd, na przykład spróbujemy sprzedać produkt, którego nie ma w magazynie, transakcję można wycofać, żeby
+zachować spójność danych:
+
+```sql
+START TRANSACTION;
 UPDATE inventory SET stock = stock - 1 WHERE product_id = 101;
 -- Check stock levels (pseudocode)
 -- IF stock < 0 THEN
@@ -485,6 +492,8 @@ wygodnie zapisać w jednym zapytaniu, na przykład sprawdzić limity klienta, na
 - [MySQL 8.4: How to Minimize and Handle Deadlocks](https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks-handling.html)
 - [Doctrine ORM: Transactions and Concurrency](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/transactions-and-concurrency.html)
 - [PostgreSQL: Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)
+
+### Optimistic locking
 
 ### Nested transactions
 
