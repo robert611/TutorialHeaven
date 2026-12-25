@@ -7,8 +7,8 @@ wypadek blokujemy dane, zanim zaczniemy z nimi pracować. Inni muszą poczekać,
 Można to porównać do przymierzalni w sklepie. Kiedy do niej wchodzimy, zamykamy drzwi na zamek. Kolejna osoba, która chce
 z niej skorzystać, musi poczekać, aż wyjdziemy.
 
-Przeciwieństwem jest optimistic locking, czyli blokowanie optymistyczne. Tam niczego z góry nie blokujemy, a dopiero podczas
-zapisu sprawdzamy, czy ktoś nas nie wyprzedził.
+Przeciwieństwem jest [optimistic locking](../optimistic_locking/optimistic_locking.md), czyli blokowanie optymistyczne. Tam
+niczego z góry nie blokujemy, a dopiero podczas zapisu sprawdzamy, czy ktoś nas nie wyprzedził.
 
 ### Pessimistic locking a FOR UPDATE
 
