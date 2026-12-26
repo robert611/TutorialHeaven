@@ -1,0 +1,5 @@
+# Pliki tekstowe zawsze z końcami linii LF, w repozytorium i na dysku
+* text=auto eol=lf
+
+# Obrazów nie zmieniamy
+*.png binary
