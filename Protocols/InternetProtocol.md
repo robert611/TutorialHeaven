@@ -1,15 +1,23 @@
 ### Czym jest IP
 
-IP to skrót od Internet Protocol (po polsku: Protokół Internetowy). W skrócie każde urządzenie łączące się z internetem
-otrzymuje adres IP, który identyfikuje miejsce urządzenia w sieci, adres IP może być tymczasowy lub stały. Dzięki temu 
-przesyłając dane w internecie, mają one adres nadawcy i odbiorcy.
+IP to skrót od Internet Protocol (po polsku: Protokół Internetowy). To zbiór zasad, które określają, jak adresować
+i przesyłać pakiety danych między sieciami.
 
-Adres IP można sprawdzić, wchodząc na stronę: https://whatismyipaddress.com/
+Urządzenie łączące się z internetem otrzymuje adres IP, który określa jego miejsce w sieci. Adres IP może być tymczasowy
+lub stały. Dzięki niemu dane przesyłane w internecie mają adres nadawcy i odbiorcy. Dokładniej mówiąc, adres IP jest
+przypisany do interfejsu sieciowego, na przykład Wi-Fi, więc jedno urządzenie może mieć kilka adresów.
+
+Adres IP, pod którym widzą nas strony w internecie, można sprawdzić na stronie: https://whatismyipaddress.com/. Może on
+być inny niż adres, który nasze urządzenie ma w sieci lokalnej.
 
 ### Czym jest adres MAC?
 
-MAC to skrót od MAC address. To unikalny identyfikator sprzętowy karty sieciowej w urządzeniu. Każde urządzenie, które 
-może łączyć się z siecią internetową, ma kartę sieciową, a każda taka karta ma przypisany adres MAC.
+MAC to skrót od Media Access Control. Adres MAC (ang.: MAC address) to identyfikator karty sieciowej w urządzeniu.
+
+Adres nadany przez producenta jest z założenia unikalny na całym świecie. Jego początek wskazuje organizację, której
+przydzielono daną pulę adresów, a pozostałą część producent nadaje tak, aby cały adres się nie powtórzył.
+
+Karty Wi-Fi i Ethernet mają własne adresy MAC, więc laptop z obiema kartami ma zwykle dwa takie adresy.
 
 Przykład adresu MAC:
 
@@ -26,30 +34,35 @@ Adres MAC działa na niższym poziomie niż IP:
 Jest używany do:
 - Identyfikacji urządzenia w sieci lokalnej (LAN)
 - komunikacji między urządzeniami w tej samej sieci
-- przekazywania ramek danych w Wi-FI i Ethernet
+- przekazywania ramek danych w Wi-Fi i Ethernet
 
 #### Czy adres MAC się zmienia?
 
-W większości przypadków jest stały, zapisany w karcie sieciowej, ale może być zmieniany programowo, przez tak zwane
-spoofing MAC. Telefony często używają losowych MAC w Wi-FI dla prywatności.
+Adres nadany przez producenta jest stały i zapisany w karcie sieciowej, ale system może używać zamiast niego innego
+adresu. Programowa zmiana adresu MAC to tak zwany MAC spoofing.
+
+Telefony często używają losowych adresów MAC w Wi-Fi dla prywatności. Nie oznacza to nowego adresu przy każdym
+połączeniu. Android domyślnie używa stałego losowego adresu dla danej sieci, a w urządzeniach Apple taki adres może być
+stały lub zmieniać się co około 2 tygodnie.
 
 #### Czy MAC działa w Internecie?
 
-Nie, adres MAC działa tylko w lokalnej sieci, nie jest przesyłany przez Internet. Gdy pakiet danych wychodzi z sieci
-lokalnej, MAC znika w routerze, dalej liczy się już tylko IP.
+Nie, adres MAC działa tylko w lokalnej sieci. Gdy pakiet danych wychodzi z sieci lokalnej, router usuwa nagłówek ramki
+z dotychczasowymi adresami MAC i zastępuje go nowym, właściwym dla kolejnego odcinka sieci. Droga pakietu do celu jest
+wybierana na podstawie adresu IP.
 
 
 ### Czym jest protokół DHCP?
 
 DHCP to skrót od Dynamic Host Configuration Protocol. To protokół sieciowy, który automatycznie przydziela urządzeniom
 w sieci lokalnej adresy IP oraz inne parametry niezbędne do poprawnego działania w sieci. Dzięki temu użytkownik
-nie musi robić tego ręcznie.
+nie musi robić tego ręcznie. Poniższy opis dotyczy DHCP dla adresów IPv4.
 
 #### Jakie dane konfiguruje DHCP?
 
 - Adres IP: unikalny identyfikator urządzenia w sieci
 - Maska podsieci: definiuje zakres adresów IP w danej sieci
-- Brama domyślna: adres router, który umożliwia dostęp do internetu
+- Brama domyślna: adres routera, który umożliwia dostęp do internetu
 - Serwery DNS: adresy serwerów odpowiadających za tłumaczenie nazw domen na adresy IP.
 
 #### Proces działania DHCP w sieci lokalnej
@@ -65,7 +78,7 @@ Urządzenie akceptuje ofertę serwera, wysyłając zapytanie DHCP Request.
 4. Acknowledge (Potwierdzenie)
 Serwer DHCP potwierdza przydzielenie adresu IP, kończąc proces konfiguracji.
 
-DHCP zwykle przyznaje Adres Ip, Maskę Sieci, Bramę domyślną, DNS, Czas dzierżawy.
+DHCP zwykle przyznaje adres IP, maskę sieci, bramę domyślną, DNS i czas dzierżawy. Przykładowe wartości:
 
 | Parametr       | Wartość       |
 |----------------|---------------|
@@ -75,15 +88,18 @@ DHCP zwykle przyznaje Adres Ip, Maskę Sieci, Bramę domyślną, DNS, Czas dzier
 | DNS            | 8.8.8.8       |
 | Czas dzierżawy | 24h           |
 
-#### Jak Router zapisuje, komu przydzielił adres IP?
+#### Jak serwer DHCP zapisuje, komu przydzielił adres IP?
 
-Tutaj pojawia się adres MAC, gdy urządzenie nie ma jeszcze adres UP, ma swój adres MAC.
+Tutaj pojawia się adres MAC. Gdy urządzenie nie ma jeszcze adresu IP, ma już swój adres MAC.
 
-Router może więc zapisać:
+Serwer DHCP, w domu zwykle wbudowany w router, może więc zapisać:
 
 | MAC               | IP           |
 |-------------------|--------------|
 | AA:BB:CC:DD:EE:FF | 192.168.1.50 |
+
+Urządzenie może też wysłać własny identyfikator klienta (ang.: client identifier). Wtedy serwer rozpoznaje je po tym
+identyfikatorze, a nie po adresie MAC.
 
 #### Gdzie znajduje się serwer DHCP?
 
@@ -91,19 +107,32 @@ Zwykle jest wbudowany w router lub w większych sieciach, np.: firmowych, zainst
 np.: w systemie Windows Server.
 
 Routerem tutaj jest każde urządzenie, które może przekazywać pakiety między co najmniej dwiema sieciami. Np.: routerem
-może być telefon, który udostępnia internet w formie Wifi lub przez usb/bluetooth do innych urządzeń, wtedy w telefonie
+może być telefon, który udostępnia internet przez Wi-Fi, USB lub Bluetooth do innych urządzeń, wtedy w telefonie
 będzie znajdować się serwer DHCP, który przydziela IP łączącym się z telefonem urządzeniom.
 
-W dużych firmach serwer DHCP często będzie na oddzielnym serwerze niż sam router, ponieważ może obsługiwać tysiące lub
-miliony urządzeń.
+W dużych firmach serwer DHCP często będzie na oddzielnym serwerze niż sam router. Ułatwia to zarządzanie adresami
+w jednym miejscu, bo jeden serwer DHCP może obsługiwać wiele podsieci.
 
-Wpisując polecenie:
+W systemie Windows, wpisując polecenie:
 
 ```cmd
 ipconfig /all
 ```
 
-Możemy odszukać nasze połączenie internetowe, tam będzie wpis "DHCP Server" z adresem IP urządzenia, na którym znajduje
+możemy odszukać nasze połączenie internetowe, tam będzie wpis "DHCP Server" z adresem IP urządzenia, na którym znajduje
 się serwer DHCP.
 
 DHCP Server . . . . . . . . . . . : 10.131.177.184
+
+### Źródła
+
+- [RFC 791: Internet Protocol](https://www.rfc-editor.org/rfc/rfc791.txt)
+- [RFC 1812: Requirements for IP Version 4 Routers](https://www.rfc-editor.org/rfc/rfc1812.txt)
+- [RFC 2131: Dynamic Host Configuration Protocol](https://www.rfc-editor.org/rfc/rfc2131.txt)
+- [RFC 3022: Traditional NAT](https://www.rfc-editor.org/rfc/rfc3022.txt)
+- [RFC 9542: IANA Considerations and IETF Protocol Usage for IEEE 802 Parameters](https://www.rfc-editor.org/rfc/rfc9542.txt)
+- [RFC 9724: Randomized and Changing MAC Addresses](https://www.rfc-editor.org/rfc/rfc9724.txt)
+- [Android: MAC randomization behavior](https://source.android.com/docs/core/connect/wifi-mac-randomization-behavior)
+- [Apple: Use private Wi-Fi addresses on Apple devices](https://support.apple.com/en-nz/102509)
+- [Microsoft: DHCP Server in Windows Server](https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top)
+- [Microsoft: ipconfig](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig)
