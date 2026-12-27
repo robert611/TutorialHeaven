@@ -151,7 +151,7 @@ public function changeTitle(
 ### O czym trzeba pamiętać?
 
 **1. Samo dodanie pola z wersją nie ochroni formularza**
-d
+
 To najczęstsza pułapka. Jeśli przy zapisie formularza pobierzemy encję zwykłym `find`, bez podania oczekiwanej wersji,
 Doctrine odczyta najnowszą wersję z bazy i uzna, że wszystko się zgadza. Bartek znowu nadpisze zmianę Ani. Dlatego musimy
 przekazać wersję, którą użytkownik widział przy otwieraniu formularza.
