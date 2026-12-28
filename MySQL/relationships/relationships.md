@@ -153,6 +153,174 @@ WHERE student_course.student_id = 1;
 
 Wynikiem są dwa kursy: SQL i PHP.
 
+### Relacje w Doctrine
+
+W Symfony tabele zwykle opisujemy encjami (ang.: entities), czyli klasami PHP, których obiekty Doctrine zapisuje w bazie.
+Zamiast kolumny `user_id` encja ma pole z całym obiektem `User`, a kluczem obcym zajmuje się Doctrine.
+
+Rodzaj relacji wybieramy atrybutem: `ManyToOne`, `OneToMany`, `OneToOne` lub `ManyToMany`. Poniższe encje tworzą te same
+tabele, które wcześniej napisaliśmy w SQL. Jedyną ważną różnicę opisujemy przy many to many.
+
+#### Many to one i one to many
+
+```php
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'orders')]
+class Order
+{
+    #[ORM\Id, ORM\GeneratedValue, ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne(inversedBy: 'orders')]
+    #[ORM\JoinColumn(nullable: false)]
+    private User $user;
+
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
+    private string $total;
+
+    public function __construct(User $user, string $total)
+    {
+        $this->user = $user;
+        $this->total = $total;
+    }
+}
+
+#[ORM\Entity]
+#[ORM\Table(name: 'users')]
+class User
+{
+    #[ORM\Id, ORM\GeneratedValue, ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 100)]
+    private string $name;
+
+    #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'user')]
+    private Collection $orders;
+
+    public function __construct(string $name)
+    {
+        $this->name = $name;
+        $this->orders = new ArrayCollection();
+    }
+
+    public function getOrders(): Collection
+    {
+        return $this->orders;
+    }
+}
+```
+
+Relacja ma tu dwie strony:
+
+- **Strona właścicielska** (ang.: owning side) to `Order`, bo w jej tabeli jest klucz obcy. Doctrine zapisuje relację na
+  podstawie tej strony.
+- **Strona odwrotna** (ang.: inverse side) to `User`. Pole `$orders` nie tworzy żadnej kolumny, służy tylko do wygodnego
+  pobierania zamówień użytkownika.
+
+Strony łączymy ze sobą nazwami pól. `mappedBy: 'user'` wskazuje pole w `Order`, a `inversedBy: 'orders'` pole w `User`.
+
+Strona odwrotna nie jest obowiązkowa. Jeśli nie potrzebujemy metody `getOrders()`, usuwamy pole `$orders` razem z
+`inversedBy`, a tabele się nie zmienią.
+
+#### One to one
+
+```php
+#[ORM\Entity]
+#[ORM\Table(name: 'profiles')]
+class Profile
+{
+    #[ORM\Id, ORM\GeneratedValue, ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\OneToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private User $user;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $bio;
+
+    public function __construct(User $user, ?string $bio)
+    {
+        $this->user = $user;
+        $this->bio = $bio;
+    }
+}
+```
+
+O `UNIQUE` nie musimy pamiętać, bo przy `OneToOne` Doctrine sam doda je do kolumny `user_id`.
+
+#### Many to many
+
+```php
+#[ORM\Entity]
+#[ORM\Table(name: 'students')]
+class Student
+{
+    #[ORM\Id, ORM\GeneratedValue, ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 100)]
+    private string $name;
+
+    #[ORM\ManyToMany(targetEntity: Course::class)]
+    #[ORM\JoinTable(name: 'student_course')]
+    private Collection $courses;
+
+    public function __construct(string $name)
+    {
+        $this->name = $name;
+        $this->courses = new ArrayCollection();
+    }
+
+    public function addCourse(Course $course): void
+    {
+        if (!$this->courses->contains($course)) {
+            $this->courses->add($course);
+        }
+    }
+}
+
+#[ORM\Entity]
+#[ORM\Table(name: 'courses')]
+class Course
+{
+    #[ORM\Id, ORM\GeneratedValue, ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 100)]
+    private string $title;
+
+    public function __construct(string $title)
+    {
+        $this->title = $title;
+    }
+}
+```
+
+Dla tabeli `student_course` nie piszemy encji. Doctrine sam ją utworzy, a potem będzie dodawać i usuwać w niej wiersze:
+
+```php
+$student = new Student('Ania');
+$course = new Course('SQL');
+$student->addCourse($course);
+
+$entityManager->persist($student);
+$entityManager->persist($course);
+$entityManager->flush();
+```
+
+Jest jednak różnica względem naszego SQL. W tabeli łączącej Doctrine domyślnie dodaje do obu kluczy obcych
+`ON DELETE CASCADE`. Usunięcie studenta usunie więc także jego zapisy na kursy, ale same kursy zostaną.
+
+Jeśli o zapisie chcemy przechowywać coś więcej, na przykład datę, `ManyToMany` nie wystarczy. Tworzymy wtedy osobną encję,
+na przykład `Enrollment`, z dwiema relacjami `ManyToOne`: do studenta i do kursu. Podobny przykład jest w poradniku o
+[postaciach normalnych](../normal_forms/normal_forms.md).
+
 ### O czym trzeba pamiętać?
 
 **1. Typy kolumn muszą do siebie pasować**
@@ -176,6 +344,20 @@ działa w obu wersjach.
 
 `UNIQUE` pozwala na wiele wartości `NULL`. Bez `NOT NULL` moglibyśmy więc zapisać wiele profili, które nie należą do
 żadnego użytkownika.
+
+**5. W Doctrine zmiana samej strony odwrotnej nie zostanie zapisana**
+
+Jeśli dodamy zamówienie tylko do kolekcji `$orders` w `User`, relacja nie zapisze się w bazie. Trzeba ustawić pole `$user` w
+`Order`, czyli po stronie właścicielskiej. W naszym przykładzie wymusza to konstruktor.
+
+**6. W Doctrine klucz obcy domyślnie może być pusty**
+
+Bez `JoinColumn(nullable: false)` kolumna `user_id` przyjmie wartość `NULL`, więc zapisalibyśmy zamówienie bez użytkownika.
+
+**7. Pobieranie relacji w pętli może wykonać bardzo dużo zapytań**
+
+Doctrine domyślnie pobiera zamówienia użytkownika dopiero wtedy, gdy ich użyjemy. Dla listy stu użytkowników może to
+oznaczać sto dodatkowych zapytań. Opisujemy to w poradniku o [problemie N+1](../n_plus_one/n_plus_one.md).
 
 ### Którą relację wybrać?
 
@@ -201,4 +383,7 @@ O tym, jak dzielić dane na tabele, piszemy więcej w poradniku o [postaciach no
 - [MySQL 8.4: CREATE TABLE Statement](https://dev.mysql.com/doc/refman/8.4/en/create-table.html)
 - [MySQL 8.4: FOREIGN KEY Constraint Differences](https://dev.mysql.com/doc/refman/8.4/en/ansi-diff-foreign-keys.html)
 - [MySQL 9.0.0: Release Notes](https://dev.mysql.com/doc/relnotes/mysql/9.0/en/news-9-0-0.html)
+- [Doctrine ORM: Association Mapping](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/association-mapping.html)
+- [Doctrine ORM: Association Updates: Owning Side and Inverse Side](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/unitofwork-associations.html)
+- [Symfony: How to Work with Doctrine Associations / Relations](https://symfony.com/doc/current/doctrine/associations.html)
 - [Metabase: Database table relationships](https://www.metabase.com/learn/grow-your-data-skills/data-fundamentals/table-relationships)
