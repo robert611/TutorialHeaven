@@ -88,6 +88,70 @@ DHCP zwykle przyznaje adres IP, maskę sieci, bramę domyślną, DNS i czas dzie
 | DNS            | 8.8.8.8       |
 | Czas dzierżawy | 24h           |
 
+#### Czym jest maska sieci?
+
+Maska sieci, nazywana też maską podsieci (ang.: subnet mask), mówi, która część adresu IP oznacza sieć, a która konkretne
+urządzenie w tej sieci. Dzięki niej komputer wie, czy inny adres należy do tej samej sieci lokalnej.
+
+Wyobraźmy sobie, że nasz komputer ma w sieci lokalnej adres `192.168.1.50` i maskę `255.255.255.0`. Adres i maska
+składają się z czterech liczb, które porównujemy parami: pierwszą z pierwszą, drugą z drugą i tak dalej:
+
+- 255 w masce oznacza, że w tym miejscu wszystkie adresy w naszej sieci muszą mieć tę samą liczbę co nasz komputer
+- 0 w masce oznacza, że w tym miejscu liczby mogą się różnić, bo wskazują konkretne urządzenie
+
+| Adres                         | 1. liczba | 2. liczba | 3. liczba | 4. liczba | Czy jest w naszej sieci?            |
+|-------------------------------|-----------|-----------|-----------|-----------|-------------------------------------|
+| Maska `255.255.255.0`         | 255       | 255       | 255       | 0         |                                     |
+| Nasz komputer, `192.168.1.50` | 192       | 168       | 1         | 50        | Tak                                 |
+| `192.168.1.70`                | 192       | 168       | 1         | 70        | Tak, różni się tylko czwarta liczba |
+| `192.168.2.70`                | 192       | 168       | **2**     | 70        | Nie, trzecia liczba jest inna       |
+
+Do naszej sieci lokalnej należą więc wszystkie adresy, które zaczynają się od `192.168.1`, a wszystkie inne są poza nią.
+
+Można to porównać do adresu w bloku. Początek `192.168.1` to ulica i numer budynku, wspólne dla wszystkich sąsiadów,
+a ostatnia liczba to numer mieszkania. Adres `192.168.2.70` to mieszkanie numer 70, ale w innym budynku.
+
+O tym, co należy do sieci, decyduje maska. Gdyby nasz komputer miał maskę `255.255.0.0`, takie same musiałyby być tylko
+dwie pierwsze liczby, więc `192.168.2.70` byłby już w naszej sieci. Maski mogą zawierać też inne liczby niż 255 i 0, na przykład 255.255.240.0. Wtedy trzecia liczba nie musi być taka sama, ale musi mieścić się w określonym zakresie, dla adresu 192.168.1.50 ten zakres to od 0 do 15. Jest on dość ciężki do wyliczania i na razie pomijam jego tłumaczenie.
+
+#### Czym jest brama domyślna?
+
+Brama domyślna (ang.: default gateway) to adres routera w naszej sieci lokalnej, do którego komputer wysyła pakiety, gdy
+odbiorca jest poza tą siecią i nie ma dla niego ustawionej innej trasy. To trochę jak drzwi wyjściowe z bloku: do sąsiada
+dojdziemy korytarzem, ale żeby dostać się do innego budynku, musimy przez nie wyjść.
+
+Komputer o adresie `192.168.1.50` używa maski, żeby zdecydować, gdzie wysłać pakiet:
+
+| Odbiorca       | Czy jest w naszej sieci? | Gdzie komputer wysyła pakiet?     |
+|----------------|--------------------------|-----------------------------------|
+| `192.168.1.70` | Tak                      | Bezpośrednio do odbiorcy          |
+| `8.8.8.8`      | Nie                      | Do bramy domyślnej, `192.168.1.1` |
+
+Router przekazuje potem pakiet dalej, w stronę odbiorcy. Jeśli brama domyślna jest ustawiona błędnie, zwykle nadal możemy
+łączyć się z urządzeniami w sieci lokalnej, ale internet nie działa.
+
+#### Czym jest DNS?
+
+DNS to skrót od Domain Name System, czyli system nazw domen. Dzięki niemu możemy wpisać w przeglądarce `example.com`,
+zamiast pamiętać adres IP serwera. Działa podobnie do kontaktów w telefonie: wybieramy imię, a telefon znajduje numer.
+
+Gdy wpisujemy adres strony:
+
+1. Komputer pyta serwer DNS o adres IP dla nazwy `example.com`
+2. Serwer DNS odpowiada adresem IP. Jeśli go nie zna, najpierw pyta inne serwery DNS
+3. Przeglądarka łączy się z serwerem strony, używając otrzymanego adresu IP
+
+Komputer może na jakiś czas zapamiętać odpowiedź, więc nie musi pytać serwera DNS za każdym razem.
+
+DHCP przekazuje komputerowi tylko adres serwera DNS, a samym tłumaczeniem nazw zajmuje się już DNS. W domu często jest to
+adres routera, który przekazuje pytania dalej, na przykład do serwera DNS dostawcy internetu.
+
+Adres IP dla wybranej nazwy możemy sprawdzić poleceniem:
+
+```cmd
+nslookup example.com
+```
+
 #### Jak serwer DHCP zapisuje, komu przydzielił adres IP?
 
 Tutaj pojawia się adres MAC. Gdy urządzenie nie ma jeszcze adresu IP, ma już swój adres MAC.
@@ -137,9 +201,12 @@ DHCP Server . . . . . . . . . . . : 10.131.177.184
 ### Źródła
 
 - [RFC 791: Internet Protocol](https://www.rfc-editor.org/rfc/rfc791.txt)
+- [RFC 1034: Domain Names - Concepts and Facilities](https://www.rfc-editor.org/rfc/rfc1034.txt)
+- [RFC 1122: Requirements for Internet Hosts - Communication Layers](https://www.rfc-editor.org/rfc/rfc1122.txt)
 - [RFC 1812: Requirements for IP Version 4 Routers](https://www.rfc-editor.org/rfc/rfc1812.txt)
 - [RFC 2131: Dynamic Host Configuration Protocol](https://www.rfc-editor.org/rfc/rfc2131.txt)
 - [RFC 3022: Traditional NAT](https://www.rfc-editor.org/rfc/rfc3022.txt)
+- [RFC 9499: DNS Terminology](https://www.rfc-editor.org/rfc/rfc9499.txt)
 - [RFC 9542: IANA Considerations and IETF Protocol Usage for IEEE 802 Parameters](https://www.rfc-editor.org/rfc/rfc9542.txt)
 - [RFC 9724: Randomized and Changing MAC Addresses](https://www.rfc-editor.org/rfc/rfc9724.txt)
 - [Android: MAC randomization behavior](https://source.android.com/docs/core/connect/wifi-mac-randomization-behavior)
