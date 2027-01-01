@@ -101,6 +101,16 @@ Serwer DHCP, w domu zwykle wbudowany w router, może więc zapisać:
 Urządzenie może też wysłać własny identyfikator klienta (ang.: client identifier). Wtedy serwer rozpoznaje je po tym
 identyfikatorze, a nie po adresie MAC.
 
+#### Gdzie znajduje się klient DHCP?
+
+Sam protokół to zbiór zasad, a nie program, który można znaleźć na dysku. Na naszym komputerze działa za to program, który
+z tych zasad korzysta, czyli klient DHCP (ang.: DHCP client). To on prosi serwer DHCP o adres IP i pozostałe ustawienia,
+a potem odnawia dzierżawę, zanim się skończy.
+
+W systemie Windows klient DHCP jest usługą, czyli programem działającym w tle. Jest wbudowany w system i domyślnie
+włączony. Aby go zobaczyć, naciskamy `Win + R`, wpisujemy `services.msc` i szukamy na liście pozycji "Klient DHCP",
+a w angielskiej wersji systemu "DHCP Client".
+
 #### Gdzie znajduje się serwer DHCP?
 
 Zwykle jest wbudowany w router lub w większych sieciach, np.: firmowych, zainstalowany na dedykowanym serwerze, 
@@ -135,4 +145,5 @@ DHCP Server . . . . . . . . . . . : 10.131.177.184
 - [Android: MAC randomization behavior](https://source.android.com/docs/core/connect/wifi-mac-randomization-behavior)
 - [Apple: Use private Wi-Fi addresses on Apple devices](https://support.apple.com/en-nz/102509)
 - [Microsoft: DHCP Server in Windows Server](https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top)
+- [Microsoft: Security guidelines for system services in Windows Server](https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server)
 - [Microsoft: ipconfig](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig)
